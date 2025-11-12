@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Netflix Movie Analysis</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">Netflix Movie Analysis</a>
+      <nav class="nav"></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <form class="search-form" method="POST" novalidate>
+          <div class="search-row">
+            <input type="text" name="query" placeholder="Search movies (partial titles allowed)" value="{{ query }}" />
+            <select name="mode">
+              <option value="details" {% if mode == "details" %}selected{% endif %}>Search Details</option>
+              <option value="similar" {% if mode == "similar" %}selected{% endif %}>Find Similar</option>
+              <option value="explore" {% if mode == "explore" %}selected{% endif %}>Explore (use filters)</option>
+            </select>
+            <button type="submit" class="btn primary">Apply</button>
+          </div>
+
+          <div class="filters" {% if mode != 'explore' %}style="display:none"{% endif %}>
+            <div class="filter-group">
+              <label>Genre</label>
+              <select name="genre">
+                <option value="">Any</option>
+                {% for g in genres %}
+                <option value="{{g}}">{{g}}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label>Country</label>
+              <select name="country">
+                <option value="">Any</option>
+                {% for c in countries %}
+                <option value="{{c}}">{{c}}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            {% if languages %}
+            <div class="filter-group">
+              <label>Language</label>
+              <select name="language">
+                <option value="">Any</option>
+                {% for l in languages %}
+                <option value="{{l}}">{{l}}</option>
+                {% endfor %}
+              </select>
+            </div>
+            {% endif %}
+
+            <div class="filter-group">
+              <label>Rating</label>
+              <select name="rating">
+                <option value="">Any</option>
+                {% for r in ratings %}
+                <option value="{{r}}">{{r}}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="content container">
+      {% if not results %}
+        <h2 class="section-title">Recently Released Movies</h2>
+        <div class="grid">
+          {% for movie in recent %}
+          <article class="card">
+            <h3 class="card-title">{{ movie.title }}</h3>
+            <div class="meta">
+              <span>{{ movie.release_year or 'N/A' }}</span>
+              <span>{{ movie.listed_in }}</span>
+            </div>
+            <p class="desc">{{ movie.description[:160] }}{% if movie.description|length > 160 %}...{% endif %}</p>
+            <div class="card-footer">
+              <small>{{ movie.country }}</small>
+              <small>{{ movie.director }}</small>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <h2 class="section-title">Results ({{ results|length }})</h2>
+        <div class="grid">
+          {% for movie in results %}
+          <article class="card">
+            <h3 class="card-title">{{ movie.title }}</h3>
+            <div class="meta">
+              <span>{{ movie.release_year or 'N/A' }}</span>
+              <span>{{ movie.listed_in }}</span>
+            </div>
+            <p class="desc">{{ movie.description[:220] }}{% if movie.description|length > 220 %}...{% endif %}</p>
+            <div class="card-footer">
+              <small>{{ movie.country }}</small>
+              <small>{{ movie.director }}</small>
+              <small>{{ movie.rating }}</small>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Netflix Movie Analysis — Local dataset version</div>
+  </footer>
+
+  <script>
+    // Toggle filters block when "Explore" is selected
+    const modeSelect = document.querySelector('select[name="mode"]');
+    const filters = document.querySelector('.filters');
+    if (modeSelect) {
+      modeSelect.addEventListener('change', () => {
+        if (modeSelect.value === 'explore') filters.style.display = 'flex';
+        else filters.style.display = 'none';
+      });
+      if (modeSelect.value === 'explore') filters.style.display = 'flex';
+      else filters.style.display = 'none';
+    }
+  </script>
+</body>
+</html>
